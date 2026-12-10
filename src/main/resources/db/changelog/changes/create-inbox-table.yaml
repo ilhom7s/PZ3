@@ -1,0 +1,57 @@
+databaseChangeLog:
+  - changeSet:
+      id: create-inbox-table
+      author: Ilhomjon
+      changes:
+        - createTable:
+            tableName: inbox
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_inbox
+                    nullable: false
+              - column:
+                  name: message_id
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+                    unique: true
+                    uniqueConstraintName: uq_inbox_message_id
+              - column:
+                  name: received_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: retry_count
+                  type: int
+                  defaultValueNumeric: 0
+              - column:
+                  name: last_retry_attempt
+                  type: timestamp with time zone
+              - column:
+                  name: pay_load
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+                    unique: true
+                    uniqueConstraintName: uq_inbox_pay_load
+              - column:
+                  name: proceed
+                  type: boolean
+                  defaultValueBoolean: false
+              - column:
+                  name: proceed_at
+                  type: timestamp with time zone
+              - column:
+                  name: key
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+                    unique: true
+                    uniqueConstraintName: uq_inbox_key
+
+
