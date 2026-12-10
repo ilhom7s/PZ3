@@ -1,0 +1,49 @@
+databaseChangeLog:
+  - changeSet:
+      id: create-outbox-table
+      author: Ilhomjon
+      changes:
+        - createTable:
+            tableName: file_entity
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_file_entity
+                    nullable: false
+              - column:
+                  name: pay_load
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+                    unique: true
+                    uniqueConstraintName: uq_file_entity_pay_load
+              - column:
+                  name: status
+                  type: varchar(32)
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: sent_at
+                  type: timestamp with time zone
+              - column:
+                  name: retry_count
+                  type: int
+                  defaultValueNumeric: 0
+              - column:
+                  name: last_retry_attempt
+                  type: timestamp with time zone
+              - column:
+                  name: user_id
+                  type: uuid
+              - column:
+                  name: key
+                  type: varchar(255)
+                  constraints:
+                    unique: true
+                    uniqueConstraintName: uq_file_entity_key
