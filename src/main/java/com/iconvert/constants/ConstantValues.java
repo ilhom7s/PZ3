@@ -10,4 +10,6 @@ public class ConstantValues {
     public static final int MAX_RETRY_COUNT = 5;
     public static final Pageable PAGEABLE = PageRequest.of(0,50);
     public static final String STRING_SLASH = "/";
+    public static final String DEFAULT_NAME = "default";
+    public static final int KAFKA_TIME_OUT_SECONDS = 5;
 }

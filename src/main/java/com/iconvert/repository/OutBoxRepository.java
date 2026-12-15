@@ -14,9 +14,9 @@ import java.util.UUID;
 public interface OutBoxRepository extends JpaRepository<OutBox, UUID> {
     @Query("SELECT s FROM OutBox s WHERE s.status = :status AND s.retryCount <= :maxRetry")
     List<OutBox> findByStatusAndRetryCountLessThan(@Param("status") OutBoxStatus status, @Param("maxRetry") int maxRetry,Pageable pageable);
-    @Query("SELECT s FROM Outbox s WHERE s.status = :status AND s.retryCount > :maxRetry")
+    @Query("SELECT s FROM OutBox s WHERE s.status = :status AND s.retryCount > :maxRetry")
     List<OutBox> findByStatusNewAndRetryCountGreaterThan(@Param("status") OutBoxStatus status,@Param("maxRetry") int maxRetry,Pageable pageable);
-    @Query("SELECT s FROM Outbox s WHERE s.status = :status")
+    @Query("SELECT s FROM OutBox s WHERE s.status = :status")
     List<OutBox> findByStatusIsSent(@Param("status") OutBoxStatus status,Pageable pageable);
 
 }

@@ -1,0 +1,10 @@
+services:
+  postgres:
+    image: postgres:latest
+    container_name: iconvert-postgres
+    environment:
+      POSTGRES_DB: iconvert
+      POSTGRES_USER: ilhomjon
+      POSTGRES_PASSWORD: iconvert
+    ports:
+      - "5432:5432"

@@ -54,3 +54,11 @@ app:
       convert-success-topic: convert-success
     partitions: 3
     replicas: 3
+
+  scheduler:
+    rate-seconds: 15
+    rate-ms: 5000
+    rate-seconds-mark-failed: 1
+    rate-seconds-procees-inbox: 2
+    failed-status-time:
+      rate-seconds: 2

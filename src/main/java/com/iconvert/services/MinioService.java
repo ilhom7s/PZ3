@@ -2,7 +2,10 @@ package com.iconvert.services;
 
 import com.iconvert.exceptions.FailedException;
 import com.iconvert.exceptions.NotFoundException;
-import io.minio.*;
+import io.minio.GetObjectArgs;
+import io.minio.PutObjectArgs;
+import io.minio.RemoveObjectArgs;
+import io.minio.MinioClient;
 import io.minio.errors.ErrorResponseException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -54,10 +57,6 @@ public class MinioService {
     }
     public void removeFile(String fileName){
         try {
-            minioClient.statObject(StatObjectArgs.builder()
-                    .bucket(bucket)
-                    .object(fileName)
-                    .build());
             log.debug("Начало удаления файла '{}' из MinIO", fileName);
             minioClient.removeObject(RemoveObjectArgs.builder()
                     .bucket(bucket)

@@ -12,6 +12,7 @@ import com.iconvert.repository.OutBoxRepository;
 import lombok.AllArgsConstructor;
 import org.apache.tika.Tika;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -42,12 +43,15 @@ public class FileHandlerService {
         try {
             data = fileToConvert.getBytes();
         } catch (IOException e) {
-            throw new FailedException(String.format("Не удалось обработать файл",fileToConvert.getOriginalFilename()),e);
+            throw new FailedException(String.format("Не удалось обработать файл %s",fileToConvert.getOriginalFilename()),e);
         }
         String fileName = fileToConvert.getOriginalFilename();
+        if(fileName == null){
+            fileName = ConstantValues.DEFAULT_NAME;
+        }
         String type = detect(data,fileName);
         if(!ConstantValues.SUPPORTED_TYPE.contains(type)){
-            throw new IllegalArgumentException(String.format("Файл %s такого формата не поддерживается"));
+            throw new IllegalArgumentException(String.format("Файл %s такого формата не поддерживается",type));
         }
 
         String newFileNameToUpload = UUID.randomUUID()+ConstantValues.STRING_SLASH+fileName;
@@ -57,23 +61,14 @@ public class FileHandlerService {
             return persistEntities(newFileNameToUpload,userId);
         } catch (Exception e) {
             minioService.removeFile(fileName);
-            throw new FailedException(String.format("База данных не достпуна"),e);
+            throw new FailedException("База данных не достпуна",e);
         }
     }
-
+    @Transactional
     private UUID persistEntities(String fileName,UUID userId){
-        FileRecord fileRecord = new FileRecord();
         String key = String.valueOf(UUID.randomUUID());
-        fileRecord.setFileKey(key);
-        fileRecord.setUserId(userId);
-        fileRecord.setOriginalName(fileName);
-        fileRecord.setStatus(Status.PROCESSING);
-        fileRecord.setCreatedAt(Instant.now());
-        OutBox outBox = new OutBox();
-        outBox.setPayLoad(fileName);
-        outBox.setKey(key);
-        outBox.setStatus(OutBoxStatus.NEW);
-        outBox.setCreatedAt(Instant.now());
+        FileRecord fileRecord = new FileRecord(userId,key,Instant.now(),Status.PROCESSING,fileName);
+        OutBox outBox = new OutBox(Instant.now(),OutBoxStatus.NEW,key,fileName);
         outBoxRepository.save(outBox);
         return fileRecordRepository.saveAndFlush(fileRecord).getId();
     }

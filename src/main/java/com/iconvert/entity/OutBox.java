@@ -23,6 +23,14 @@ import java.util.UUID;
 @NoArgsConstructor
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class OutBox {
+
+    public OutBox(Instant createdAt, OutBoxStatus status, String key, String payLoad) {
+        this.createdAt = createdAt;
+        this.status = status;
+        this.key = key;
+        this.payLoad = payLoad;
+    }
+
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     @Column(name = "id", nullable = false)

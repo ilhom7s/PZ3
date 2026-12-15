@@ -36,13 +36,13 @@ public class SchedulerService {
     @Value("${app.kafka.topics.convert-request-topic}")
     private String outBoxTopic;
 
-    @Scheduled(fixedDelayString = "")
+    @Scheduled(fixedDelayString = "${app.scheduler.rate-seconds}",timeUnit = TimeUnit.SECONDS)
     @SchedulerLock(name = "sendToConverterService",lockAtLeastFor = "PT30S",lockAtMostFor = "PT1S")
     public void sendToConverterService(){
         List<OutBox> listOfOutbox = outBoxRepository.findByStatusAndRetryCountLessThan(OutBoxStatus.NEW,ConstantValues.MAX_RETRY_COUNT,ConstantValues.PAGEABLE);
         for(OutBox outbox: listOfOutbox){
             try{
-                kafkaTemplate.send(outBoxTopic,outbox.getKey(),outbox.getPayLoad()).get(5, TimeUnit.SECONDS);
+                kafkaTemplate.send(outBoxTopic,outbox.getKey(),outbox.getPayLoad()).get(ConstantValues.KAFKA_TIME_OUT_SECONDS, TimeUnit.SECONDS);
                 outbox.setStatus(OutBoxStatus.SENT);
                 outbox.setSentAt(Instant.now());
                 outBoxRepository.save(outbox);
@@ -57,8 +57,9 @@ public class SchedulerService {
         }
     }
 
-    @Scheduled
+    @Scheduled(fixedDelayString = "${app.scheduler.rate-seconds-mark-failed}")
     @Transactional
+    @SchedulerLock(name = "markFailedOutbox", lockAtLeastFor = "PT5S",lockAtMostFor = "PT10S")
     public void markFailed(){
         List<OutBox> outBoxes = outBoxRepository.findByStatusNewAndRetryCountGreaterThan(OutBoxStatus.NEW,ConstantValues.MAX_RETRY_COUNT,ConstantValues.PAGEABLE);
         for(OutBox outBox : outBoxes){
@@ -68,44 +69,36 @@ public class SchedulerService {
         }
     }
 
-    @Transactional
+
     private void markRetry(OutBox outBox){
         outBox.setRetryCount(outBox.getRetryCount()+1);
         outBox.setLastRetryAttempt(Instant.now());
+        outBoxRepository.save(outBox);
     }
 
-    @Scheduled
-    public void markFileRecord(){
-        List<OutBox> outBoxList = outBoxRepository.findByStatusIsSent(OutBoxStatus.SENT,ConstantValues.PAGEABLE);
-        for(OutBox outBox : outBoxList){
-            FileRecord fileRecord = new FileRecord();
-            fileRecord.setOriginalName(outBox.getPayLoad());
-            fileRecord.setCreatedAt(Instant.now());
-            fileRecord.setUserId(outBox.getUserId());
-            fileRecord.setStatus(Status.PROCESSING);
-            try{
-                fileRecordRepository.save(fileRecord);
-            }catch (DataIntegrityViolationException e){
-                log.error("Не удалось сохранить сообщения",e);
-            }
-        }
-    }
 
-    @Scheduled
+
+    @Scheduled(fixedDelayString = "${app.scheduler.rate-seconds-procees-inbox}")
+    @SchedulerLock(name = "processInbox",lockAtLeastFor = "PT10S",lockAtMostFor = "PT20S")
     public void proceesInbox(){
         List<Inbox> inboxList = inboxRepository.findByProceedFalseAndRetryCountLessThan(ConstantValues.MAX_RETRY_COUNT,ConstantValues.PAGEABLE);
         for(Inbox inbox: inboxList){
             try {
                 String key = inbox.getKey();
-                FileRecord fileRecord = fileRecordRepository.findByFileKey(key).orElseThrow(() -> new NotFoundException(""));
+                FileRecord fileRecord = fileRecordRepository.findByFileKey(key).orElseThrow(
+                        () -> new NotFoundException(String.format("Не удалось найти запись с ключом %s",key)));
                 fileRecord.setConvertedPath(inbox.getPayLoad());
                 fileRecord.setUpdatedAt(Instant.now());
                 fileRecordRepository.save(fileRecord);
                 inbox.setProceedAt(Instant.now());
                 inbox.setProceed(true);
                 inboxRepository.save(inbox);
-            }catch (NotFoundException | DataIntegrityViolationException e){
-                log.error("Не удалось найти запись {} в FileRecord и обработать. Выброшено NotFoundException");
+            } catch (NotFoundException e) {
+            log.warn("FileRecord с fileKey={} не найден, сообщение Inbox id={} не обработано",
+                    inbox.getKey(), inbox.getId());
+            } catch (DataIntegrityViolationException e) {
+            log.error("Ошибка целостности данных при обработке Inbox id={}, fileKey={}",
+                    inbox.getId(), inbox.getKey(), e);
             }
         }
     }

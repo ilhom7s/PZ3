@@ -1,4 +1,5 @@
 databaseChangeLog:
-  - include:
-      db/chagelog/changes/
+  - includeAll:
+      path: db/changelog/changes/
+
 

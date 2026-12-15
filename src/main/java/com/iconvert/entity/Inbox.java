@@ -28,8 +28,8 @@ public class Inbox {
     @EqualsAndHashCode.Include
     @Column(name = "message_id",nullable = false,unique = true,updatable = false)
     private String messageId;
-    @Column(name = "received_at",nullable = false)
-    private Instant receivedAt;
+    @Column(name = "received_at")
+    private Instant receivedAt = Instant.now();
     @Column(name = "retry_count")
     private int retryCount = 0;
     @Column(name = "last_retry_attempt")
