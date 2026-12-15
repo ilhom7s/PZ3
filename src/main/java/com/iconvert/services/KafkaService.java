@@ -15,8 +15,6 @@ public class KafkaService {
     @KafkaListener(topics = "${app.kafka.topics.convert-success-topic}",groupId = "${spring.kafka.consumer-group-id}")
     public void receivedConvertedFiles(ConsumerRecord<String,String> consumerRecord ){
         String messageId = String.format("%s - %s - %s",consumerRecord.topic(),consumerRecord.partition(),consumerRecord.offset());
-        if(inboxRepository.insertWithoutConflict(messageId, consumerRecord.value(), consumerRecord.value()) == 0){
-            return;
-        }
+        int insert = inboxRepository.insertWithoutConflict(messageId, consumerRecord.value(), consumerRecord.key());
     }
 }
