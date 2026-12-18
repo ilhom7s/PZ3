@@ -41,9 +41,11 @@ databaseChangeLog:
                     unique: true
                     uniqueConstraintName: uq_inbox_pay_load
               - column:
-                  name: proceed
-                  type: boolean
-                  defaultValueBoolean: false
+                  name: status
+                  type: varchar(32)
+                  defaultValue: NEW
+                  constraints:
+                    nullable: false
               - column:
                   name: proceed_at
                   type: timestamp with time zone
