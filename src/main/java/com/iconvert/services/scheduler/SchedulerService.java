@@ -61,6 +61,8 @@ public class SchedulerService {
         }
     }
     private void markRetry(OutBox outBox){
+        outBox.setStatus(OutBoxStatus.NEW);
+        outBox.setSentAt(null);
         outBox.setRetryCount(outBox.getRetryCount()+1);
         outBox.setLastRetryAttempt(Instant.now());
         outBoxRepository.save(outBox);
