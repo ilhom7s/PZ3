@@ -1,5 +1,5 @@
 package com.iconvert.services;
-
+import com.iconvert.constants.ConstantValues;
 import com.iconvert.exceptions.FailedException;
 import com.iconvert.exceptions.NotFoundException;
 import io.minio.GetObjectArgs;
@@ -26,7 +26,7 @@ public class MinioService {
         try(InputStream inputStream = new ByteArrayInputStream(data)){
             minioClient.putObject(PutObjectArgs.builder()
                     .contentType(fileType)
-                    .stream(inputStream, data.length, -1)
+                    .stream(inputStream, data.length, ConstantValues.MINUS_ONE)
                     .bucket(bucket)
                     .object(fileName)
                     .build());

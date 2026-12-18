@@ -1,6 +1,7 @@
 package com.iconvert.repository;
 
 import com.iconvert.entity.Inbox;
+import com.iconvert.entity.InboxStatus;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -13,7 +14,7 @@ import java.util.List;
 import java.util.UUID;
 
 public interface InboxRepository extends JpaRepository<Inbox, UUID> {
-    List<Inbox> findByProceedFalseAndRetryCountLessThan(int maxRetry, Pageable pageable);
+
     @Modifying
     @Transactional
     @Query(value = """
@@ -24,4 +25,7 @@ public interface InboxRepository extends JpaRepository<Inbox, UUID> {
     int insertWithoutConflict(@Param("messageId") String messageId,
                               @Param("payLoad") String payLoad,
                               @Param("key") String key);
+
+    List<Inbox> findByStatusAndRetryCountLessThan(InboxStatus status,int maxRetry,Pageable pageable);
+    List<Inbox> findByStatusAndRetryCountGreaterThan(InboxStatus status,int maxRetry,Pageable pageable);
 }

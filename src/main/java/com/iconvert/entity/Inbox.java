@@ -1,16 +1,17 @@
 package com.iconvert.entity;
 
-import jakarta.persistence.GenerationType;
+import jakarta.persistence.EnumType;
 import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.Id;
 import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
 import jakarta.persistence.Column;
+import jakarta.persistence.Enumerated;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
 import java.time.Instant;
 import java.util.UUID;
 
@@ -37,8 +38,9 @@ public class Inbox {
     @Column(name = "pay_load",nullable = false,unique = true)
     @EqualsAndHashCode.Include
     private String payLoad;
-    @Column(name = "proceed")
-    private boolean proceed = false;
+    @Column(name = "status")
+    @Enumerated(EnumType.STRING)
+    private InboxStatus status = InboxStatus.NEW;
     @Column(name = "proceed_at")
     private Instant proceedAt;
     @Column(name = "key",nullable = false,unique = true)

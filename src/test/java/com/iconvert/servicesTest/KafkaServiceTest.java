@@ -1,5 +1,4 @@
 package com.iconvert.servicesTest;
-
 import com.iconvert.repository.InboxRepository;
 import com.iconvert.services.KafkaService;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
@@ -8,10 +7,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-
-
 import java.util.UUID;
-
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;

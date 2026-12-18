@@ -1,5 +1,4 @@
 package com.iconvert.jpaTest;
-
 import com.iconvert.constants.ConstantValues;
 import com.iconvert.entity.Inbox;
 import com.iconvert.repository.InboxRepository;
@@ -12,13 +11,9 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
-
 import java.time.Instant;
 import java.util.UUID;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
-
-
 
 @DataJpaTest
 @Testcontainers

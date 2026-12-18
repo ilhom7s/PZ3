@@ -1,5 +1,4 @@
 package com.iconvert.jpaTest;
-
 import com.iconvert.constants.ConstantValues;
 import com.iconvert.entity.OutBox;
 import com.iconvert.entity.OutBoxStatus;
