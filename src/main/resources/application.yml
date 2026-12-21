@@ -1,5 +1,5 @@
 server:
-  port: 8085
+  port: ${SERVER_PORT:8085}
 
 spring:
   application:
@@ -18,7 +18,7 @@ spring:
   liquibase:
     change-log: classpath:db/changelog/db.changelog-master.yaml
   kafka:
-    bootstrap-servers: localhost:29092,localhost:29093,localhost:29094
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:29092,localhost:29093,localhost:29094}
     consumer:
       group-id: convert-group
       auto-offset-reset: earliest
@@ -38,7 +38,7 @@ minio:
 eureka:
   client:
     service-url:
-      defaultZone: http://localhost:8761/eureka/
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
   instance:
     prefer-ip-address: true
 
@@ -52,13 +52,13 @@ app:
     topics:
       convert-request-topic: convert-request
       convert-success-topic: convert-success
-    partitions: 3
-    replicas: 3
+    partitions: ${KAFKA_PARTITIONS:3}
+    replicas: ${KAFKA_REPLICAS:3}
 
   scheduler:
-    rate-seconds: 15
-    rate-ms: 5000
-    rate-seconds-mark-failed: 1
-    rate-seconds-procees-inbox: 2
+    rate-seconds: ${SCHEDULER-RATE-SECONDS:15}
+    rate-ms: ${SCHEDULER-RATE-MS:15}
+    rate-seconds-mark-failed: ${SCHEDULER-RATE-SECONDS-MARK-FAILED:2}
+    rate-seconds-procees-inbox: ${SCHEDULER-RATE-SECONDS-PROCEES-INBOX:2}
     failed-status-time:
-      rate-seconds: 2
+      rate-seconds: ${SCHEDULER-FAILED-STATUS-TIME-SECONDS:2}

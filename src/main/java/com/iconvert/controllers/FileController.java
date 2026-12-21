@@ -15,7 +15,7 @@ import java.util.UUID;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/converter")
+@RequestMapping("/api/v1/converter")
 public class FileController {
     private final FileHandlerService fileHandlerService;
 

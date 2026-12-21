@@ -2,16 +2,25 @@ databaseChangeLog:
   - changeSet:
       id: create-outbox-table
       author: Ilhomjon
+      comment: >
+        Создание таблицы outbox для идемпотентности продюсера
+        (время отправки, статус, ключ файла, сообщения, число попытки, время попытки).
+      preConditions:
+        - onFail: MARK_RAN
+        - onFailMessage: Таблица outbox уже существует, changeSet пропущен
+        - not:
+            - tableExists:
+                tableName: outbox
       changes:
         - createTable:
-            tableName: file_entity
+            tableName: outbox
             columns:
               - column:
                   name: id
                   type: uuid
                   constraints:
                     primaryKey: true
-                    primaryKeyName: pk_file_entity
+                    primaryKeyName: pk_outbox
                     nullable: false
               - column:
                   name: pay_load
@@ -19,10 +28,12 @@ databaseChangeLog:
                   constraints:
                     nullable: false
                     unique: true
-                    uniqueConstraintName: uq_file_entity_pay_load
+                    uniqueConstraintName: uq_outbox_pay_load
               - column:
                   name: status
                   type: varchar(32)
+                  constraints:
+                    nullable: false
               - column:
                   name: created_at
                   type: timestamp with time zone
@@ -35,15 +46,22 @@ databaseChangeLog:
                   name: retry_count
                   type: int
                   defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
               - column:
                   name: last_retry_attempt
                   type: timestamp with time zone
               - column:
                   name: user_id
                   type: uuid
+#                  здесь будет nullable false только позже когда будет логика с пользователям
               - column:
                   name: key
                   type: varchar(255)
                   constraints:
                     unique: true
-                    uniqueConstraintName: uq_file_entity_key
+                    uniqueConstraintName: uq_outbox_key
+                    nullable: false
+      rollback:
+        - dropTable:
+            tableName: outbox

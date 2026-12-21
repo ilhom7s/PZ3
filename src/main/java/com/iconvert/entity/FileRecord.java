@@ -1,5 +1,4 @@
 package com.iconvert.entity;
-import jakarta.persistence.GenerationType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 import jakarta.persistence.Id;
@@ -9,8 +8,8 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
-import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Column;
+import org.hibernate.annotations.UuidGenerator;
 import java.time.Instant;
 import java.util.UUID;
 
@@ -32,8 +31,7 @@ public class FileRecord {
 
     @Id
     @Column(name = "id", nullable = false)
-    @GeneratedValue(strategy = GenerationType.UUID)
-    @EqualsAndHashCode.Include
+    @UuidGenerator(style = UuidGenerator.Style.VERSION_7)
     private UUID id;
     @Column(name = "user_id")
     @EqualsAndHashCode.Include

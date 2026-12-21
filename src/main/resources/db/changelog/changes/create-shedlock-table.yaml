@@ -2,6 +2,15 @@ databaseChangeLog:
   - changeSet:
       id: create-shedlock-table
       author: Ilhomjon
+      comment: >
+        Создание таблицы shedlock для идемпотентности Shedlock
+        (имя, время до, время от, кем захвачен).
+      preConditions:
+        - onFail: MARK_RAN
+        - onFailMessage: Таблица shedlock уже существует, changeSet пропущен
+        - not:
+            - tableExists:
+                tableName: shedlock
       changes:
         - createTable:
             tableName: shedlock
@@ -28,7 +37,9 @@ databaseChangeLog:
                   type: varchar(255)
                   constraints:
                     nullable: false
-
+      rollback:
+        - dropTable:
+            tableName: shedlock
 
 
 

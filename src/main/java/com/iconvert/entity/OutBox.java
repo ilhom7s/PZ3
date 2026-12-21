@@ -1,8 +1,6 @@
 package com.iconvert.entity;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Column;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.EnumType;
@@ -11,11 +9,12 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.UuidGenerator;
 import java.time.Instant;
 import java.util.UUID;
 
 @Entity
-@Table(name = "file_entity")
+@Table(name = "outbox")
 @Getter
 @Setter
 @NoArgsConstructor
@@ -30,14 +29,14 @@ public class OutBox {
     }
 
     @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
+    @UuidGenerator(style = UuidGenerator.Style.VERSION_7)
     @Column(name = "id", nullable = false)
-    @EqualsAndHashCode.Include
     private UUID id;
     @Column(name = "pay_load",unique = true,nullable = false)
     @EqualsAndHashCode.Include
     private String payLoad;
     @Enumerated(EnumType.STRING)
+    @Column(name = "status",nullable = false)
     private OutBoxStatus status;
     @Column(name = "created_at",nullable = false)
     private Instant createdAt;
@@ -51,7 +50,7 @@ public class OutBox {
     @EqualsAndHashCode.Include
     //здесь наверное будет связь если в дальнейщих заданиях будет создаваться таблица users
     private UUID userId;
-    @Column(name = "key",unique = true)
+    @Column(name = "key",unique = true,nullable = false)
     @EqualsAndHashCode.Include
     private String key;
 

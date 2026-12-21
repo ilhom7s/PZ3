@@ -46,7 +46,7 @@ public class FileControllerTest {
         when(fileHandlerService.fileToConvert(any(MultipartFile.class), any(UUID.class)))
                 .thenReturn(fileId);
 
-        mockMvc.perform(multipart("/converter/convert").file(multipartFile))
+        mockMvc.perform(multipart("/api/v1/converter/convert").file(multipartFile))
                 .andExpect(status().isAccepted())
                 .andExpect(jsonPath("$").value(fileId.toString()));
 
@@ -61,7 +61,7 @@ public class FileControllerTest {
     void getConvertStatus() throws Exception {
         UUID fileId = UUID.randomUUID();
         when(fileHandlerService.getFileConvertStatus(fileId)).thenReturn(Status.SUCCESS);
-        mockMvc.perform(get("/converter/{id}/status", fileId))
+        mockMvc.perform(get("/api/v1/converter/{id}/status", fileId))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$").value("SUCCESS"));
         verify(fileHandlerService,times(1)).getFileConvertStatus(fileId);
@@ -71,7 +71,7 @@ public class FileControllerTest {
         byte[] file = new byte[]{1,2,3,4};
         UUID fileId = UUID.randomUUID();
         when(fileHandlerService.getFinalConvertedFile(fileId)).thenReturn(file);
-        mockMvc.perform(get("/converter/{id}/result",fileId))
+        mockMvc.perform(get("/api/v1/converter/{id}/result",fileId))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.APPLICATION_OCTET_STREAM))
                 .andExpect(content().bytes(file));

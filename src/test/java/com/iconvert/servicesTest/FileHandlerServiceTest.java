@@ -1,4 +1,5 @@
 package com.iconvert.servicesTest;
+import com.github.f4b6a3.uuid.UuidCreator;
 import com.iconvert.entity.FileRecord;
 import com.iconvert.entity.OutBox;
 import com.iconvert.entity.Status;
@@ -46,7 +47,7 @@ public class FileHandlerServiceTest {
 
     @BeforeEach
     void setUp(){
-        fileRecord = new FileRecord(UUID.randomUUID(),"KEY", Instant.now(), Status.PROCESSING,"Name");
+        fileRecord = new FileRecord(UuidCreator.getTimeOrderedEpoch(),"KEY", Instant.now(), Status.PROCESSING,"Name");
     }
 
     @Test
@@ -71,7 +72,7 @@ public class FileHandlerServiceTest {
         doNothing().when(minioService).uploadFile(any(),eq(new byte[]{1,2,3,4}),any());
         when(outBoxRepository.save(any())).thenReturn(new OutBox());
         when(fileRecordRepository.saveAndFlush(any())).thenReturn(fileRecord);
-        UUID fileToConvertUUID = fileHandlerService.fileToConvert(multipartFile,UUID.randomUUID());
+        UUID fileToConvertUUID = fileHandlerService.fileToConvert(multipartFile,UuidCreator.getTimeOrderedEpoch());
         assertEquals(fileRecord.getId(),fileToConvertUUID);
     }
 

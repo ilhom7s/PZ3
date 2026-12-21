@@ -1,5 +1,5 @@
 package com.iconvert.jpaTest;
-import com.iconvert.constants.ConstantValues;
+import com.iconvert.constants.SchedulerContants;
 import com.iconvert.entity.OutBox;
 import com.iconvert.entity.OutBoxStatus;
 import com.iconvert.repository.OutBoxRepository;
@@ -28,7 +28,7 @@ public class OutBoxRepositoryTest {
         registry.add("spring.datasource.url",postgres::getJdbcUrl);
         registry.add("spring.datasource.username", postgres::getUsername);
         registry.add("spring.datasource.password",postgres::getPassword);
-        registry.add("spring.jpa.hibernate.ddl.auto",()->"create-drop");
+        registry.add("spring.jpa.hibernate.ddl-auto",()->"create-drop");
     }
     @Autowired
     private OutBoxRepository outBoxRepository;
@@ -42,21 +42,21 @@ public class OutBoxRepositoryTest {
     void findNewAndRetryCountLess(){
         outBox.setRetryCount(5);
         outBoxRepository.save(outBox);
-        List<OutBox> outBoxList = outBoxRepository.findByStatusAndRetryCountLessThan(OutBoxStatus.NEW, ConstantValues.MAX_RETRY_COUNT,ConstantValues.PAGEABLE);
+        List<OutBox> outBoxList = outBoxRepository.findByStatusAndRetryCountLessThan(OutBoxStatus.NEW, SchedulerContants.MAX_RETRY_COUNT,SchedulerContants.PAGEABLE);
         assertEquals(1,outBoxList.size());
     }
     @Test
     void findNewOutBoxMarkFailed(){
         outBox.setRetryCount(5);
         outBoxRepository.save(outBox);
-        List<OutBox> outBoxes = outBoxRepository.findByStatusNewAndRetryCountGreaterThan(OutBoxStatus.NEW,5,ConstantValues.PAGEABLE);
+        List<OutBox> outBoxes = outBoxRepository.findByStatusNewAndRetryCountGreaterThan(OutBoxStatus.NEW,5,SchedulerContants.PAGEABLE);
         assertEquals(0,outBoxes.size());
     }
     @Test
     void findOutBoxesStatusIsSent(){
         outBox.setStatus(OutBoxStatus.SENT);
         outBoxRepository.save(outBox);
-        List<OutBox> outBoxes = outBoxRepository.findByStatusIsSent(OutBoxStatus.SENT,ConstantValues.PAGEABLE);
+        List<OutBox> outBoxes = outBoxRepository.findByStatusIsSent(OutBoxStatus.SENT,SchedulerContants.PAGEABLE);
         assertEquals(1,outBoxes.size());
     }
 }

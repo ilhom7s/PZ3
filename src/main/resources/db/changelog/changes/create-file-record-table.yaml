@@ -2,6 +2,15 @@ databaseChangeLog:
   - changeSet:
       id: create-file-converted-table
       author: Ilhomjon
+      comment: >
+        Создание таблицы file_converted для хранения информации о конвертируемых файлах
+        (пользователь, ключ файла, пути в MinIO, статус конвертации, ошибка, даты).
+      preConditions:
+        - onFail: MARK_RAN
+        - onFailMessage: Таблица file_record уже существует, changeSet пропущен
+        - not :
+            - tableExists:
+                tableName: file_converted
       changes:
         - createTable:
             tableName: file_converted
@@ -48,3 +57,6 @@ databaseChangeLog:
             columns:
               - column:
                   name: file_key
+      rollback:
+        - dropTable:
+            tableName: file_converted

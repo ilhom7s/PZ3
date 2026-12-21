@@ -2,6 +2,15 @@ databaseChangeLog:
   - changeSet:
       id: create-inbox-table
       author: Ilhomjon
+      comment: >
+        Создание таблицы inbox для идемпотентности консюмера
+        (время обработки, статус, ключ файла, сообщения, число попытки, время попытки).
+      preConditions:
+        - onFail: MARK_RAN
+        - onFailMessage: Таблица inbox уже существует, changeSet пропущен
+        - not:
+            - tableExists:
+                tableName: inbox
       changes:
         - createTable:
             tableName: inbox
@@ -30,6 +39,8 @@ databaseChangeLog:
                   name: retry_count
                   type: int
                   defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
               - column:
                   name: last_retry_attempt
                   type: timestamp with time zone
@@ -56,5 +67,6 @@ databaseChangeLog:
                     nullable: false
                     unique: true
                     uniqueConstraintName: uq_inbox_key
-
-
+      rollback:
+        - dropTable:
+            tableName: inbox

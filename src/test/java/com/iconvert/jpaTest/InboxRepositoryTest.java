@@ -1,6 +1,8 @@
 package com.iconvert.jpaTest;
-import com.iconvert.constants.ConstantValues;
+import com.github.f4b6a3.uuid.UuidCreator;
+import com.iconvert.constants.SchedulerContants;
 import com.iconvert.entity.Inbox;
+import com.iconvert.entity.InboxStatus;
 import com.iconvert.repository.InboxRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,8 +13,6 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
-import java.time.Instant;
-import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @DataJpaTest
@@ -31,18 +31,15 @@ public class InboxRepositoryTest {
         registry.add("spring.jpa.hibernate.ddl.auto",()->"create-drop");
     }
     @Test
-    void findByProceedFalseAndRetryLess(){
-        Inbox inbox = new Inbox();
-        inbox.setProceed(false);
-        inbox.setRetryCount(ConstantValues.MAX_RETRY_COUNT-1);
-        String messageId = "hello";
-        inbox.setMessageId(messageId);
+    void findByStatusNewAndRetryLess(){
         String key = "key";
-        inbox.setKey(key);
-        inbox.setReceivedAt(Instant.now());
-        inbox.setPayLoad(String.valueOf(UUID.randomUUID()));
+        String messageId = "hello";
+        Inbox inbox = new Inbox(key,String.valueOf(UuidCreator.getTimeOrderedEpoch()),messageId, InboxStatus.NEW);
+        inbox.setRetryCount(SchedulerContants.MAX_RETRY_COUNT-1);
         inboxRepository.save(inbox);
-        var result = inboxRepository.findByProceedFalseAndRetryCountLessThan(ConstantValues.MAX_RETRY_COUNT,ConstantValues.PAGEABLE);
+        var result = inboxRepository.findByStatusAndRetryCountLessThan(
+                InboxStatus.NEW,SchedulerContants.MAX_RETRY_COUNT,SchedulerContants.PAGEABLE
+        );
         assertEquals(1,result.size());
     }
     @Test

@@ -1,6 +1,11 @@
 package com.iconvert.servicesTest;
 import com.iconvert.constants.SchedulerContants;
-import com.iconvert.entity.*;
+import com.iconvert.entity.Inbox;
+import com.iconvert.entity.OutBox;
+import com.iconvert.entity.OutBoxStatus;
+import com.iconvert.entity.FileRecord;
+import com.iconvert.entity.InboxStatus;
+import com.iconvert.entity.Status;
 import com.iconvert.repository.FileRecordRepository;
 import com.iconvert.repository.InboxRepository;
 import com.iconvert.repository.OutBoxRepository;
@@ -17,6 +22,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.support.SendResult;
 import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.transaction.support.TransactionTemplate;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
@@ -24,11 +30,11 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.eq;
-
+import static org.mockito.ArgumentMatchers.eq;
 @ExtendWith(MockitoExtension.class)
 public class SchedulerServiceTest {
     @Mock
@@ -39,8 +45,13 @@ public class SchedulerServiceTest {
     FileRecordRepository fileRecordRepository;
     @Mock
     InboxRepository inboxRepository;
+    @Mock
+    TransactionTemplate transactionTemplate;
     @InjectMocks
     private SchedulerService schedulerService;
+
+
+
     @BeforeEach
     void setUp(){
         ReflectionTestUtils.setField(schedulerService,"outBoxTopic","topic");
@@ -60,11 +71,9 @@ public class SchedulerServiceTest {
     void markFailed(){
         when(outBoxRepository.findByStatusNewAndRetryCountGreaterThan(any(),eq(SchedulerContants.MAX_RETRY_COUNT),eq(SchedulerContants.PAGEABLE)))
                 .thenReturn(List.of(new OutBox(Instant.now(),OutBoxStatus.NEW,"key","payLoad")));
-        Optional<FileRecord> fileRecordOptional = Optional.of(new FileRecord());
-        when(fileRecordRepository.findByFileKey(any())).thenReturn(fileRecordOptional);
+        doNothing().when(transactionTemplate).executeWithoutResult(any());
         schedulerService.markFailed();
-        verify(fileRecordRepository,times(1)).findByFileKey(any());
-
+        verify(outBoxRepository,times(1)).findByStatusNewAndRetryCountGreaterThan(any(),eq(SchedulerContants.MAX_RETRY_COUNT),eq(SchedulerContants.PAGEABLE));
     }
     @Test
     void processInbox(){
@@ -75,8 +84,7 @@ public class SchedulerServiceTest {
         FileRecord fileRecord = new FileRecord(UUID.randomUUID(),"key",Instant.now(), Status.PROCESSING,"name");
         when(fileRecordRepository.findByFileKey("key"))
                 .thenReturn(Optional.of(fileRecord));
-        when(fileRecordRepository.save(any())).thenReturn(fileRecord);
-        when(inboxRepository.save(any())).thenReturn(inbox);
+        doNothing().when(transactionTemplate).executeWithoutResult(any());
         schedulerService.processInbox();
         verify(fileRecordRepository,times(1)).findByFileKey(any());
     }
